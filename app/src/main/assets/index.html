@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Stride Substation Analyzer | Developed by Jimmikumar Patel</title>
+  <style>
+    :root {
+      --primary: #0b2545;
+      --primary-light: #134074;
+      --accent: #0d6efd;
+      --pass-bg: #d1e7dd;
+      --pass-fg: #0f5132;
+      --pass-bd: #badbcc;
+      --fail-bg: #f8d7da;
+      --fail-fg: #842029;
+      --fail-bd: #f5c2c7;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #cfd8e3;
+      --text: #1e293b;
+      --muted: #526071;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+      font-size: 14px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .app-sub {
+      font-size: 0.72rem;
+      color: #cfe2ff;
+      margin-top: 2px;
+    }
+
+    .role-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mobile-wrap {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 11px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-hd {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 9px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #b8c4d4;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-tile {
+      border-radius: 9px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .kpi-tile.pass { background: var(--pass-bg); border-color: var(--pass-bd); color: var(--pass-fg); }
+    .kpi-tile.fail { background: var(--fail-bg); border-color: var(--fail-bd); color: var(--fail-fg); }
+    .kpi-tile.info { background: #eff6ff; border-color: #93c5fd; color: #084298; }
+
+    .kpi-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .eq-btn {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 11px 9px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .eq-btn.active {
+      background: #eff6ff;
+      border-color: var(--accent);
+    }
+
+    .eq-btn strong { font-size: 0.88rem; color: var(--primary); }
+    .eq-btn span { font-size: 0.7rem; color: var(--muted); }
+
+    .btn {
+      padding: 10px 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-block { width: 100%; }
+    .btn-success { background: #198754; color: #fff; }
+    .btn-primary { background: #0d6efd; color: #fff; }
+    .btn-dark { background: #0b2545; color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-danger { background: #dc3545; color: #fff; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      display: inline-block;
+    }
+    .badge-pass { background: var(--pass-bg); color: var(--pass-fg); border: 1px solid var(--pass-bd); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail-fg); border: 1px solid var(--fail-bd); }
+    .badge-pending { background: #e2e8f0; color: #475569; }
+
+    .banner {
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 11px;
+      border: 1px solid var(--border);
+      background: #e2e8f0;
+    }
+    .banner.pass { background: var(--pass-bg); color: var(--pass-fg); border-color: var(--pass-bd); }
+    .banner.fail { background: var(--fail-bg); color: var(--fail-fg); border-color: var(--fail-bd); }
+
+    .panel-section { display: none; }
+    .panel-section.active { display: block; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .tap-table input {
+      width: 64px;
+      padding: 4px;
+      text-align: center;
+      border: 1px solid #b8c4d4;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    .normal-row { background: #f0fdf4; }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary-light);
+      padding: 7px 9px;
+      border-radius: 4px;
+      margin-top: 7px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 95;
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-item {
+      padding: 9px 4px;
+      border: none;
+      background: transparent;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--primary);
+      padding: 10px;
+      margin-top: 6px;
+    }
+
+    @media print {
+      .no-print, .bottom-nav { display: none !important; }
+      body { background: #fff; padding-bottom: 0; }
+      .mobile-wrap { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="app-title">Substation Health Analyzer</div>
+        <div class="app-sub">Stride Climate Investment • Developed by Jimmikumar Patel</div>
+      </div>
+      <div class="role-pill" id="headerRoleBadge">Locked / Login</div>
+    </div>
+  </div>
+
+  <!-- 3-MONTH EXPIRY LOCK SCREEN -->
+  <div id="expiredScreen" class="mobile-wrap" style="display:none;">
+    <div class="card" style="border-color:#dc3545; margin-top:14px;">
+      <div class="card-hd" style="color:#842029;">
+        <span>3-Month Code / Period Expired</span>
+        <span class="badge badge-fail">Expired</span>
+      </div>
+      <p style="font-size:0.82rem; color:#842029; font-weight:600; margin-bottom:10px;">
+        Current 3-month access period has ended. Call Jimmikumar Patel with your Device ID to receive a new 3-month code. Reinstalling the app will not bypass expiry.
+      </p>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Your Device ID</label>
+        <input type="text" id="expDeviceId" readonly style="background:#f1f5f9; font-weight:800;" />
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Enter New 3-Month Code</label>
+        <input type="text" id="expExtInput" placeholder="e.g. C3M-SITE-XXXX-1-XXXXXX" />
+      </div>
+      <button class="btn btn-success btn-block" onclick="applyExtensionFromScreen('expExtInput')">Activate Next 3-Month Code</button>
+      <div class="hint">
+        Master Admin Login: Tap below to login with Admin credentials and generate the next 3-month code.
+      </div>
+      <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="showLoginFromExpired()">Master Admin Login</button>
+    </div>
+  </div>
+
+  <!-- MOBILE LOGIN SCREEN -->
+  <div id="loginScreen" class="mobile-wrap">
+    <div class="card" style="margin-top:14px;">
+      <div class="card-hd">
+        <span>Android App Login</span>
+        <span class="badge badge-pass" id="loginLicBadge">3-Month Active</span>
+      </div>
+      <div class="grid-1">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" />
+        </div>
+        <div class="field">
+          <label>Login Mode</label>
+          <select id="loginRole">
+            <option value="user">Site User (3-Month Code Cycle)</option>
+            <option value="admin">Master Admin (3-Month Code Generator)</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-block" style="grid-column: span 2;" onclick="doLogin()">Login</button>
+      </div>
+      <div class="hint">
+        Default User: <strong>site</strong> / <strong>site123</strong> &nbsp;|&nbsp; Master Admin: <strong>admin</strong> / <strong>admin123</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span>3-Month Code Validity</span></div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Device ID (Share with Jimmikumar Patel for Next 3-Month Code)</label>
+        <input type="text" id="loginDeviceId" readonly style="background:#f1f5f9; font-weight:700;" />
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Active 3-Month Expiry Date</label>
+        <input type="text" id="loginExpiryDate" readonly style="background:#f1f5f9; font-weight:700;" />
+      </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Enter 3-Month Code (Valid for 90 Days)</label>
+        <input type="text" id="loginExtInput" placeholder="Enter 3-month code" />
+      </div>
+      <button class="btn btn-dark btn-block" onclick="applyExtensionFromScreen('loginExtInput')">Apply 3-Month Code</button>
+    </div>
+  </div>
+
+  <!-- MAIN MOBILE DASHBOARD -->
+  <div id="mainApp" class="mobile-wrap" style="display:none;">
+
+    <!-- VIEW: HOME -->
+    <div id="view-home" class="panel-section active">
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <div class="kpi-lbl">Total Tests</div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi-tile info">
+          <div class="kpi-lbl">Normal Tap</div>
+          <div class="kpi-val" id="kpiNormTap">Tap 3</div>
+        </div>
+        <div class="kpi-tile pass">
+          <div class="kpi-lbl">Pass</div>
+          <div class="kpi-val" id="kpiPass">0</div>
+        </div>
+        <div class="kpi-tile fail">
+          <div class="kpi-lbl">Fail</div>
+          <div class="kpi-val" id="kpiFail">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span>Site &amp; Asset Details</span>
+          <span style="font-size:0.72rem; color:var(--muted);" id="daysLeftLbl">90d left</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Site Name</label>
+            <input type="text" id="siteName" value="Stride Solar Site" />
+          </div>
+          <div class="field">
+            <label>Bay / Tag / Sr. No.</label>
+            <input type="text" id="eqTag" placeholder="e.g. PTR-1 / CT-01" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>Equipment Modules</span></div>
+        <div class="eq-grid">
+          <button class="eq-btn active" id="eqbtn-tx" onclick="selectEq('tx')">
+            <strong>Transformer</strong>
+            <span>Custom Tap • BDV • IR</span>
+          </button>
+          <button class="eq-btn" id="eqbtn-ct" onclick="selectEq('ct')">
+            <strong>CT</strong>
+            <span>Ratio • IR • Polarity • Tanδ</span>
+          </button>
+          <button class="eq-btn" id="eqbtn-pt" onclick="selectEq('pt')">
+            <strong>PT</strong>
+            <span>Ratio • IR • Polarity • Tanδ</span>
+          </button>
+          <button class="eq-btn" id="eqbtn-iso" onclick="selectEq('iso')">
+            <strong>Isolator</strong>
+            <span>CRM • IR • Interlock</span>
+          </button>
+          <button class="eq-btn" id="eqbtn-sf6" onclick="selectEq('sf6')">
+            <strong>SF6 Breaker</strong>
+            <span>Bar • Dew • CRM • Time</span>
+          </button>
+          <button class="eq-btn" id="eqbtn-vcb" onclick="selectEq('vcb')">
+            <strong>VCB</strong>
+            <span>CRM • IR • Vacuum • Time</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: TESTS -->
+    <div id="view-tests" class="panel-section">
+      <!-- TRANSFORMER -->
+      <div id="form-tx" class="card">
+        <div class="card-hd"><span>Transformer &amp; Normal Tap</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>HV Voltage (V)</label>
+            <input type="number" id="txHv" value="11000" oninput="rebuildTxTaps()" />
+          </div>
+          <div class="field">
+            <label>LV Voltage (V)</label>
+            <input type="number" id="txLv" value="360" oninput="rebuildTxTaps()" />
+          </div>
+          <div class="field">
+            <label>Total Taps</label>
+            <input type="number" min="1" max="35" id="txTotalTaps" value="5" oninput="rebuildTxTaps()" />
+          </div>
+          <div class="field">
+            <label>Normal Tap Position</label>
+            <select id="txNormalTap" onchange="rebuildTxTaps()"></select>
+          </div>
+          <div class="field">
+            <label>Step per Tap (%)</label>
+            <input type="number" step="0.05" id="txStepPct" value="2.5" oninput="rebuildTxTaps()" />
+          </div>
+          <div class="field">
+            <label>Oil BDV Avg (kV)</label>
+            <input type="number" step="0.1" id="txBdv" placeholder="≥ 40 kV" />
+          </div>
+        </div>
+        <div class="hint" id="txTapSummary"></div>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table class="tap-table">
+            <thead>
+              <tr>
+                <th>Tap</th>
+                <th>Exp</th>
+                <th>U</th>
+                <th>V</th>
+                <th>W</th>
+                <th>Err%</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="txTapsBody"></tbody>
+          </table>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="saveTx()">Check &amp; Save</button>
+          <button class="btn btn-outline" onclick="fillTxSample()">Sample</button>
+        </div>
+      </div>
+
+      <!-- CT -->
+      <div id="form-ct" class="card" style="display:none;">
+        <div class="card-hd"><span>CT Test</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Ratio Error (%)</label>
+            <input type="number" step="0.01" id="ctErr" placeholder="≤ ±1.0%" />
+          </div>
+          <div class="field">
+            <label>Primary IR (MΩ)</label>
+            <input type="number" step="1" id="ctIrP" placeholder="≥ 1000" />
+          </div>
+          <div class="field">
+            <label>Secondary IR (MΩ)</label>
+            <input type="number" step="1" id="ctIrS" placeholder="≥ 100" />
+          </div>
+          <div class="field">
+            <label>Tan Delta (%)</label>
+            <input type="number" step="0.01" id="ctTd" placeholder="≤ 0.50%" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Polarity</label>
+            <select id="ctPol">
+              <option value="Pass">Correct</option>
+              <option value="Fail">Reverse</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="saveCT()">Check &amp; Save</button>
+          <button class="btn btn-outline" onclick="fillCTSample()">Sample</button>
+        </div>
+      </div>
+
+      <!-- PT -->
+      <div id="form-pt" class="card" style="display:none;">
+        <div class="card-hd"><span>PT Test</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Ratio Error (%)</label>
+            <input type="number" step="0.01" id="ptErr" placeholder="≤ ±0.5%" />
+          </div>
+          <div class="field">
+            <label>Primary IR (MΩ)</label>
+            <input type="number" step="1" id="ptIrP" placeholder="≥ 1000" />
+          </div>
+          <div class="field">
+            <label>Secondary IR (MΩ)</label>
+            <input type="number" step="1" id="ptIrS" placeholder="≥ 100" />
+          </div>
+          <div class="field">
+            <label>Tan Delta (%)</label>
+            <input type="number" step="0.01" id="ptTd" placeholder="≤ 0.50%" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Polarity</label>
+            <select id="ptPol">
+              <option value="Pass">Correct</option>
+              <option value="Fail">Reverse</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="savePT()">Check &amp; Save</button>
+          <button class="btn btn-outline" onclick="fillPTSample()">Sample</button>
+        </div>
+      </div>
+
+      <!-- ISOLATOR -->
+      <div id="form-iso" class="card" style="display:none;">
+        <div class="card-hd"><span>Isolator Test</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>CRM Max (µΩ)</label>
+            <input type="number" step="0.1" id="isoCrm" placeholder="≤ 100 µΩ" />
+          </div>
+          <div class="field">
+            <label>IR Phase-Earth (MΩ)</label>
+            <input type="number" step="1" id="isoIr" placeholder="≥ 1000" />
+          </div>
+          <div class="field">
+            <label>Alignment</label>
+            <select id="isoAlign"><option value="Pass">OK</option><option value="Fail">Misaligned</option></select>
+          </div>
+          <div class="field">
+            <label>Earth Interlock</label>
+            <select id="isoLock"><option value="Pass">OK</option><option value="Fail">Faulty</option></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="saveIso()">Check &amp; Save</button>
+          <button class="btn btn-outline" onclick="fillIsoSample()">Sample</button>
+        </div>
+      </div>
+
+      <!-- SF6 BREAKER -->
+      <div id="form-sf6" class="card" style="display:none;">
+        <div class="card-hd"><span>SF6 Breaker Test</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>SF6 Pressure (bar)</label>
+            <input type="number" step="0.05" id="sf6P" placeholder="≥ 6.0 bar" />
+          </div>
+          <div class="field">
+            <label>Dew Point (°C)</label>
+            <input type="number" step="1" id="sf6Dew" placeholder="≤ -15°C" />
+          </div>
+          <div class="field">
+            <label>CRM Max (µΩ)</label>
+            <input type="number" step="0.1" id="sf6Crm" placeholder="≤ 50 µΩ" />
+          </div>
+          <div class="field">
+            <label>Pole Discrepancy (ms)</label>
+            <input type="number" step="0.1" id="sf6Disc" placeholder="≤ 5 ms" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="saveSF6()">Check &amp; Save</button>
+          <button class="btn btn-outline" onclick="fillSF6Sample()">Sample</button>
+        </div>
+      </div>
+
+      <!-- VCB -->
+      <div id="form-vcb" class="card" style="display:none;">
+        <div class="card-hd"><span>VCB Test</span></div>
+        <div class="grid-2">
+          <div class="field">
+            <label>CRM Max (µΩ)</label>
+            <input type="number" step="0.1" id="vcbCrm" placeholder="≤ 50 µΩ" />
+          </div>
+          <div class="field">
+            <label>IR Closed/Open (MΩ)</label>
+            <input type="number" step="1" id="vcbIr" placeholder="≥ 1000" />
+          </div>
+          <div class="field">
+            <label>Pole Discrepancy (ms)</label>
+            <input type="number" step="0.1" id="vcbDisc" placeholder="≤ 3 ms" />
+          </div>
+          <div class="field">
+            <label>Vacuum Bottle HV</label>
+            <select id="vcbVac"><option value="Pass">Withstood</option><option value="Fail">Flashover</option></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="saveVCB()">Check &amp; Save</button>
+          <button class="btn btn-outline" onclick="fillVCBSample()">Sample</button>
+        </div>
+      </div>
+
+      <!-- RESULT + EDITABLE FAIL REMARK -->
+      <div id="resultBanner" class="banner">
+        <strong id="resTitle">RESULT: Enter readings and tap Check &amp; Save</strong>
+        <div id="resDetail" style="font-size:0.78rem; margin-top:3px;"></div>
+        <div id="failRemarkWrap" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(132,32,41,0.4);">
+          <label for="failRemarkInput" style="display:block; font-size:0.74rem; font-weight:700; margin-bottom:4px;">Fail Remarks (Editable):</label>
+          <input type="text" id="failRemarkInput" oninput="updateLatestRemark(this.value)" style="width:100%; padding:7px 9px; border:1px solid #842029; border-radius:6px; font-size:0.8rem; background:#fff; color:#1e293b;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: LOG -->
+    <div id="view-log" class="panel-section">
+      <div class="card">
+        <div class="card-hd">
+          <span>Saved Log (<span id="logBadge">0</span>)</span>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-primary" style="padding:6px 9px; font-size:0.74rem;" onclick="exportCSV()">CSV</button>
+            <button class="btn btn-outline" style="padding:6px 9px; font-size:0.74rem;" onclick="window.print()">Print</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Equipment</th>
+                <th>Summary</th>
+                <th>Result</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: MASTER 3-MONTH CODE GENERATOR -->
+    <div id="view-admin" class="panel-section">
+      <div class="card">
+        <div class="card-hd"><span>Master 3-Month Code Generator</span></div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>User Device ID (e.g. SITE-XXXX)</label>
+          <input type="text" id="genDeviceInput" placeholder="Enter user Device ID" />
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>3-Month Cycle No. (Each code expires after 3 months)</label>
+          <input type="number" min="1" id="genCycleInput" value="1" />
+        </div>
+        <button class="btn btn-dark btn-block" onclick="generate3MExtensionCode()">Generate 3-Month Code</button>
+        <div class="field" style="margin-top:8px;">
+          <label>Generated 3-Month Code (Share with User)</label>
+          <input type="text" id="genCodeResult" readonly style="background:#f0fdf4; font-weight:800; color:#0f5132;" />
+        </div>
+      </div>
+
+      <div id="adminSettingsBox" class="card">
+        <div class="card-hd"><span>Admin Controls</span></div>
+        <div class="btn-row">
+          <button class="btn btn-danger" style="grid-column: span 2;" onclick="clearLogs()">Clear All Logs</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <strong>Stride Climate Investment</strong> &bull; <strong>Developed by Jimmikumar Patel</strong>
+    </div>
+  </div>
+
+  <div id="bottomNav" class="bottom-nav" style="display:none;">
+    <button class="nav-item active" id="nav-home" onclick="switchView('home')">Home</button>
+    <button class="nav-item" id="nav-tests" onclick="switchView('tests')">Tests</button>
+    <button class="nav-item" id="nav-log" onclick="switchView('log')">Log</button>
+    <button class="nav-item" id="nav-admin" onclick="switchView('admin')">Master</button>
+  </div>
+
+  <script>
+    const THREE_MONTHS_MS = 90 * 24 * 60 * 60 * 1000;
+    const SALT = "STRIDE_3M_PERSIST_2026";
+
+    function hasNativeBridge() {
+      return typeof window.AndroidLicBridge !== "undefined" && window.AndroidLicBridge !== null;
+    }
+
+    function loadPersistedLicense() {
+      let raw = null;
+      if (hasNativeBridge()) {
+        raw = window.AndroidLicBridge.getLicenseJson();
+      }
+      if (!raw) {
+        raw = localStorage.getItem("stride_3m_persist_lic_v3");
+      }
+      let parsed = null;
+      if (raw) {
+        try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+      }
+      if (!parsed || !parsed.deviceId) {
+        const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
+        parsed = {
+          deviceId: "SITE-" + rnd,
+          expiresAt: Date.now() + THREE_MONTHS_MS,
+          usedCodes: []
+        };
+        savePersistedLicense(parsed);
+      }
+      return parsed;
+    }
+
+    function savePersistedLicense(obj) {
+      const str = JSON.stringify(obj);
+      localStorage.setItem("stride_3m_persist_lic_v3", str);
+      if (hasNativeBridge()) {
+        window.AndroidLicBridge.saveLicenseJson(str);
+      }
+    }
+
+    let lic = loadPersistedLicense();
+    let logs = JSON.parse(localStorage.getItem("stride_3m_persist_logs_v3") || "[]");
+    let role = null;
+    let txTaps = [];
+
+    function sig3M(devId, cycle) {
+      let h = 2166136261;
+      const raw = `${devId.toUpperCase()}|${cycle}|${SALT}`;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
+    }
+
+    function isActive() {
+      return Date.now() <= lic.expiresAt;
+    }
+
+    function syncLicenseDisplay() {
+      lic = loadPersistedLicense();
+      const expStr = new Date(lic.expiresAt).toLocaleDateString("en-IN");
+      document.getElementById("loginDeviceId").value = lic.deviceId;
+      document.getElementById("expDeviceId").value = lic.deviceId;
+      document.getElementById("loginExpiryDate").value = expStr;
+      document.getElementById("genDeviceInput").value = lic.deviceId;
+      document.getElementById("genCycleInput").value = (lic.usedCodes ? lic.usedCodes.length : 0) + 1;
+
+      const active = isActive();
+      const badge = document.getElementById("loginLicBadge");
+      badge.textContent = active ? "3-Month Active" : "Expired";
+      badge.className = "badge " + (active ? "badge-pass" : "badge-fail");
+
+      const daysLeft = Math.max(0, Math.ceil((lic.expiresAt - Date.now()) / (24 * 60 * 60 * 1000)));
+      const dl = document.getElementById("daysLeftLbl");
+      if (dl) dl.textContent = `${daysLeft}d left`;
+
+      if (!active && role !== "admin") {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("bottomNav").style.display = "none";
+        document.getElementById("expiredScreen").style.display = "block";
+        document.getElementById("headerRoleBadge").textContent = "Expired";
+      }
+    }
+
+    function showLoginFromExpired() {
+      document.getElementById("expiredScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "block";
+      document.getElementById("loginRole").value = "admin";
+    }
+
+    function generate3MExtensionCode() {
+      const dev = (document.getElementById("genDeviceInput").value || lic.deviceId).trim().toUpperCase();
+      const cyc = parseInt(document.getElementById("genCycleInput").value, 10) || 1;
+      document.getElementById("genCodeResult").value = `C3M-${dev}-${cyc}-${sig3M(dev, cyc)}`;
+    }
+
+    function applyExtensionFromScreen(inputId) {
+      lic = loadPersistedLicense();
+      const rawCode = (document.getElementById(inputId).value || "").trim().toUpperCase();
+      if (!rawCode) { alert("3-month code enter karein."); return; }
+      const parts = rawCode.split("-");
+      if (parts.length !== 4 || parts[0] !== "C3M") {
+        alert("Invalid 3-month code.");
+        return;
+      }
+      const codeDev = parts[1];
+      const cyc = parseInt(parts[2], 10);
+      const codeSig = parts[3];
+      if (codeDev !== lic.deviceId.toUpperCase()) {
+        alert("Code is for another Device ID.");
+        return;
+      }
+      if (lic.usedCodes && lic.usedCodes.includes(rawCode)) {
+        alert("This 3-month code has already been used.");
+        return;
+      }
+      if (!cyc || codeSig !== sig3M(codeDev, cyc)) {
+        alert("Invalid 3-month code.");
+        return;
+      }
+      lic.expiresAt = Date.now() + THREE_MONTHS_MS;
+      lic.usedCodes = lic.usedCodes || [];
+      lic.usedCodes.push(rawCode);
+      savePersistedLicense(lic);
+      document.getElementById(inputId).value = "";
+      document.getElementById("expiredScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "block";
+      syncLicenseDisplay();
+      alert("3-month code activated. Valid for 90 days.");
+    }
+
+    function doLogin() {
+      const u = (document.getElementById("loginUser").value || "").trim();
+      const p = (document.getElementById("loginPass").value || "").trim();
+      const rMode = document.getElementById("loginRole").value;
+
+      if (!isActive() && rMode !== "admin") {
+        syncLicenseDisplay();
+        return;
+      }
+
+      if (rMode === "admin") {
+        if (u === "admin" && p === "admin123") role = "admin";
+        else { alert("Invalid Master Admin login."); return; }
+      } else {
+        if (u === "site" && p === "site123") role = "user";
+        else { alert("Invalid Site User login."); return; }
+      }
+
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("expiredScreen").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      document.getElementById("bottomNav").style.display = "grid";
+      document.getElementById("headerRoleBadge").textContent = role === "admin" ? "Master Admin" : "Site User";
+      document.getElementById("adminSettingsBox").style.display = role === "admin" ? "block" : "none";
+      syncLicenseDisplay();
+      updateKPIs();
+      renderLogs();
+    }
+
+    function switchView(v) {
+      document.querySelectorAll(".panel-section").forEach(s => s.classList.remove("active"));
+      document.getElementById("view-" + v).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("nav-" + v).classList.add("active");
+    }
+
+    function selectEq(k) {
+      document.querySelectorAll(".eq-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("eqbtn-" + k).classList.add("active");
+      ["tx", "ct", "pt", "iso", "sf6", "vcb"].forEach(id => {
+        document.getElementById("form-" + id).style.display = (id === k) ? "block" : "none";
+      });
+      switchView("tests");
+    }
+
+    function rebuildTxTaps() {
+      const hv = parseFloat(document.getElementById("txHv").value) || 11000;
+      const lv = parseFloat(document.getElementById("txLv").value) || 360;
+      let total = parseInt(document.getElementById("txTotalTaps").value, 10) || 5;
+      total = Math.max(1, Math.min(35, total));
+      const stepPct = parseFloat(document.getElementById("txStepPct").value) || 2.5;
+
+      const sel = document.getElementById("txNormalTap");
+      const prev = parseInt(sel.value, 10) || Math.ceil(total / 2);
+      sel.innerHTML = "";
+      for (let i = 1; i <= total; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `Tap ${i}`;
+        sel.appendChild(opt);
+      }
+      const norm = Math.max(1, Math.min(total, prev));
+      sel.value = norm;
+      document.getElementById("kpiNormTap").textContent = `Tap ${norm}`;
+      document.getElementById("txTapSummary").textContent = `Normal Tap: Tap ${norm} (${hv} V) | Step: ${stepPct}%`;
+
+      const tbody = document.getElementById("txTapsBody");
+      tbody.innerHTML = "";
+      txTaps = [];
+      for (let i = 1; i <= total; i++) {
+        const pct = (norm - i) * stepPct;
+        const exp = +((hv * (1 + pct / 100)) / lv).toFixed(3);
+        const isNorm = i === norm;
+        txTaps.push({ tap: i, exp, isNorm });
+        const tr = document.createElement("tr");
+        if (isNorm) tr.className = "normal-row";
+        tr.innerHTML = `
+          <td><strong>T${i}</strong>${isNorm ? "*" : ""}</td>
+          <td>${exp.toFixed(3)}</td>
+          <td><input type="number" step="0.001" id="u_${i}" oninput="calcTx(${i})" /></td>
+          <td><input type="number" step="0.001" id="v_${i}" oninput="calcTx(${i})" /></td>
+          <td><input type="number" step="0.001" id="w_${i}" oninput="calcTx(${i})" /></td>
+          <td id="err_${i}">--</td>
+          <td id="st_${i}"><span class="badge badge-pending">Pending</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function calcTx(i) {
+      const t = txTaps.find(x => x.tap === i);
+      if (!t) return;
+      const u = parseFloat(document.getElementById(`u_${i}`).value);
+      const v = parseFloat(document.getElementById(`v_${i}`).value);
+      const w = parseFloat(document.getElementById(`w_${i}`).value);
+      const eEl = document.getElementById(`err_${i}`);
+      const sEl = document.getElementById(`st_${i}`);
+      if ([u, v, w].some(x => isNaN(x) || x <= 0)) {
+        eEl.textContent = "--";
+        sEl.innerHTML = '<span class="badge badge-pending">Pending</span>';
+        return;
+      }
+      const err = Math.max(
+        Math.abs((u - t.exp) / t.exp) * 100,
+        Math.abs((v - t.exp) / t.exp) * 100,
+        Math.abs((w - t.exp) / t.exp) * 100
+      );
+      eEl.textContent = err.toFixed(2) + "%";
+      sEl.innerHTML = err <= 0.5 ? '<span class="badge badge-pass">Pass</span>' : '<span class="badge badge-fail">Fail</span>';
+    }
+
+    function fillTxSample() {
+      document.getElementById("txBdv").value = 52;
+      txTaps.forEach(t => {
+        document.getElementById(`u_${t.tap}`).value = (t.exp * 1.001).toFixed(3);
+        document.getElementById(`v_${t.tap}`).value = t.exp.toFixed(3);
+        document.getElementById(`w_${t.tap}`).value = (t.exp * 0.999).toFixed(3);
+        calcTx(t.tap);
+      });
+    }
+
+    function saveTx() {
+      const norm = document.getElementById("txNormalTap").value;
+      const bdv = parseFloat(document.getElementById("txBdv").value) || 0;
+      let fail = bdv > 0 && bdv < 40;
+      let tested = 0;
+      txTaps.forEach(t => {
+        const u = parseFloat(document.getElementById(`u_${t.tap}`).value);
+        const v = parseFloat(document.getElementById(`v_${t.tap}`).value);
+        const w = parseFloat(document.getElementById(`w_${t.tap}`).value);
+        if (!isNaN(u) && !isNaN(v) && !isNaN(w) && u > 0 && v > 0 && w > 0) {
+          tested++;
+          const err = Math.max(
+            Math.abs((u - t.exp) / t.exp) * 100,
+            Math.abs((v - t.exp) / t.exp) * 100,
+            Math.abs((w - t.exp) / t.exp) * 100
+          );
+          if (err > 0.5) fail = true;
+        }
+      });
+      addEntry("Transformer", `Norm Tap ${norm} | Taps ${tested} | BDV ${bdv || "-"}kV`, fail ? "Fail" : "Pass");
+    }
+
+    function fillCTSample() {
+      document.getElementById("ctErr").value = 0.15;
+      document.getElementById("ctIrP").value = 2500;
+      document.getElementById("ctIrS").value = 400;
+      document.getElementById("ctTd").value = 0.30;
+      document.getElementById("ctPol").value = "Pass";
+    }
+    function saveCT() {
+      const err = parseFloat(document.getElementById("ctErr").value) || 0;
+      const irP = parseFloat(document.getElementById("ctIrP").value) || 0;
+      const irS = parseFloat(document.getElementById("ctIrS").value) || 0;
+      const td = parseFloat(document.getElementById("ctTd").value) || 0;
+      const pol = document.getElementById("ctPol").value;
+      const ok = Math.abs(err) <= 1.0 && (irP === 0 || irP >= 1000) && (irS === 0 || irS >= 100) && (td === 0 || td <= 0.5) && pol === "Pass";
+      addEntry("CT", `Err ${err}% | IR ${irP}/${irS}MΩ | Tanδ ${td}% | Pol ${pol}`, ok ? "Pass" : "Fail");
+    }
+
+    function fillPTSample() {
+      document.getElementById("ptErr").value = 0.12;
+      document.getElementById("ptIrP").value = 3000;
+      document.getElementById("ptIrS").value = 450;
+      document.getElementById("ptTd").value = 0.25;
+      document.getElementById("ptPol").value = "Pass";
+    }
+    function savePT() {
+      const err = parseFloat(document.getElementById("ptErr").value) || 0;
+      const irP = parseFloat(document.getElementById("ptIrP").value) || 0;
+      const irS = parseFloat(document.getElementById("ptIrS").value) || 0;
+      const td = parseFloat(document.getElementById("ptTd").value) || 0;
+      const pol = document.getElementById("ptPol").value;
+      const ok = Math.abs(err) <= 0.5 && (irP === 0 || irP >= 1000) && (irS === 0 || irS >= 100) && (td === 0 || td <= 0.5) && pol === "Pass";
+      addEntry("PT", `Err ${err}% | IR ${irP}/${irS}MΩ | Tanδ ${td}% | Pol ${pol}`, ok ? "Pass" : "Fail");
+    }
+
+    function fillIsoSample() {
+      document.getElementById("isoCrm").value = 42;
+      document.getElementById("isoIr").value = 4000;
+      document.getElementById("isoAlign").value = "Pass";
+      document.getElementById("isoLock").value = "Pass";
+    }
+    function saveIso() {
+      const crm = parseFloat(document.getElementById("isoCrm").value) || 0;
+      const ir = parseFloat(document.getElementById("isoIr").value) || 0;
+      const ok = crm <= 100 && (ir === 0 || ir >= 1000) &&
+        document.getElementById("isoAlign").value === "Pass" &&
+        document.getElementById("isoLock").value === "Pass";
+      addEntry("Isolator", `CRM ${crm}µΩ | IR ${ir}MΩ`, ok ? "Pass" : "Fail");
+    }
+
+    function fillSF6Sample() {
+      document.getElementById("sf6P").value = 6.4;
+      document.getElementById("sf6Dew").value = -25;
+      document.getElementById("sf6Crm").value = 30;
+      document.getElementById("sf6Disc").value = 1.8;
+    }
+    function saveSF6() {
+      const p = parseFloat(document.getElementById("sf6P").value) || 0;
+      const dew = parseFloat(document.getElementById("sf6Dew").value);
+      const crm = parseFloat(document.getElementById("sf6Crm").value) || 0;
+      const disc = parseFloat(document.getElementById("sf6Disc").value) || 0;
+      const ok = (p === 0 || p >= 6.0) && (isNaN(dew) || dew <= -15) && crm <= 50 && disc <= 5;
+      addEntry("SF6 Breaker", `P ${p}bar | Dew ${isNaN(dew) ? "-" : dew}°C | CRM ${crm}µΩ | Disc ${disc}ms`, ok ? "Pass" : "Fail");
+    }
+
+    function fillVCBSample() {
+      document.getElementById("vcbCrm").value = 28;
+      document.getElementById("vcbIr").value = 3500;
+      document.getElementById("vcbDisc").value = 1.2;
+      document.getElementById("vcbVac").value = "Pass";
+    }
+    function saveVCB() {
+      const crm = parseFloat(document.getElementById("vcbCrm").value) || 0;
+      const ir = parseFloat(document.getElementById("vcbIr").value) || 0;
+      const disc = parseFloat(document.getElementById("vcbDisc").value) || 0;
+      const ok = crm <= 50 && (ir === 0 || ir >= 1000) && disc <= 3 && document.getElementById("vcbVac").value === "Pass";
+      addEntry("VCB", `CRM ${crm}µΩ | IR ${ir}MΩ | Disc ${disc}ms | Vac ${document.getElementById("vcbVac").value}`, ok ? "Pass" : "Fail");
+    }
+
+    function buildFailRemark(eq, details) {
+      const d = (details || "").toLowerCase();
+      if ((eq === "CT" || eq === "PT") && d.includes("tan")) {
+        return `${eq} Tan Delta high: increased dielectric loss causing phase-angle metering error and breakdown risk.`;
+      }
+      if ((eq === "CT" || eq === "PT") && d.includes("pol reverse")) {
+        return `${eq} polarity reverse: secondary connection error can cause metering and protection misoperation.`;
+      }
+      if (eq === "Transformer") {
+        return "Transformer fail: check oil BDV/moisture, tap contact, winding resistance or ratio error.";
+      }
+      if (eq === "Isolator") {
+        return "Isolator fail: check contact resistance, IR, alignment or earth interlock.";
+      }
+      if (eq === "SF6 Breaker") {
+        return "SF6 Breaker fail: check gas pressure, dew point, CRM or pole discrepancy.";
+      }
+      if (eq === "VCB") {
+        return "VCB fail: check CRM, IR, vacuum integrity or pole discrepancy.";
+      }
+      return "Test fail: inspect equipment before service.";
+    }
+
+    function addEntry(eq, details, status) {
+      const tag = document.getElementById("eqTag").value || "-";
+      const dt = new Date().toLocaleString("en-IN");
+      const isFail = status === "Fail";
+      const remark = isFail ? buildFailRemark(eq, details) : "";
+
+      const banner = document.getElementById("resultBanner");
+      banner.className = "banner " + (isFail ? "fail" : "pass");
+      document.getElementById("resTitle").textContent = `${eq} — ${status}`;
+      document.getElementById("resDetail").textContent = `${tag} | ${details}`;
+
+      const rWrap = document.getElementById("failRemarkWrap");
+      const rInp = document.getElementById("failRemarkInput");
+      if (isFail) {
+        rWrap.style.display = "block";
+        rInp.value = remark;
+      } else {
+        rWrap.style.display = "none";
+        rInp.value = "";
+      }
+
+      logs.unshift({ dt, eq, tag, details, status, remark });
+      localStorage.setItem("stride_3m_persist_logs_v3", JSON.stringify(logs));
+      updateKPIs();
+      renderLogs();
+    }
+
+    function updateLatestRemark(val) {
+      if (logs.length > 0) {
+        logs[0].remark = val;
+        localStorage.setItem("stride_3m_persist_logs_v3", JSON.stringify(logs));
+        renderLogs();
+      }
+    }
+
+    function updateKPIs() {
+      document.getElementById("kpiTotal").textContent = logs.length;
+      document.getElementById("kpiPass").textContent = logs.filter(x => x.status === "Pass").length;
+      document.getElementById("kpiFail").textContent = logs.filter(x => x.status === "Fail").length;
+    }
+
+    function renderLogs() {
+      const tbody = document.getElementById("logBody");
+      tbody.innerHTML = "";
+      document.getElementById("logBadge").textContent = logs.length;
+      logs.forEach(l => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${l.dt}</td>
+          <td><strong>${l.eq}</strong><br><small>${l.tag}</small></td>
+          <td>${l.details}</td>
+          <td><span class="badge ${l.status === "Pass" ? "badge-pass" : "badge-fail"}">${l.status}</span></td>
+          <td>${l.remark || "-"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearLogs() {
+      if (role !== "admin") { alert("Master Admin required."); return; }
+      if (confirm("Clear all logs?")) {
+        logs = [];
+        localStorage.removeItem("stride_3m_persist_logs_v3");
+        updateKPIs();
+        renderLogs();
+      }
+    }
+
+    function exportCSV() {
+      if (logs.length === 0) { alert("No records to export."); return; }
+      const headers = ["Date/Time", "Site", "Equipment", "Tag", "Details", "Result", "Remarks", "Developed By"];
+      const site = document.getElementById("siteName").value || "Site";
+      const rows = logs.map(l => [l.dt, site, l.eq, l.tag, l.details, l.status, l.remark || "", "Jimmikumar Patel"]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "Substation_3M_Report.csv";
+      a.click();
+    }
+
+    syncLicenseDisplay();
+    rebuildTxTaps();
+  </script>
+</body>
+</html>
